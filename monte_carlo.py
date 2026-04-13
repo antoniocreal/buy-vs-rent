@@ -14,7 +14,7 @@ mortgage_years = 30
 # Source: Banco de Portugal / INE (2024). Euribor 6M at ~2.45% (April 2026,
 # euribor-rates.eu) + typical Portuguese bank spread of ~1.05% = ~3.5%.
 # Was 3.75%, which reflected the 2023 peak rather than today's entry rate.
-base_interest       = 0.035
+base_interest       = 0.033
 interest_volatility = 0.010  # ±1% uniform shift/yr (captures ECB easing/tightening cycles)
 
 # --- Stock market ---
@@ -29,7 +29,7 @@ stock_volatility  = 0.15
 # 2020: +3.0%, 2021: +11.7%, 2022: +1.7%, 2023: +6.3%, 2024: +5.5% → avg ~5.6%.
 # 4.5% is a forward-looking normalised estimate; more realistic than the 3%
 # pan-European figure previously used.
-property_growth_mean = 0.045
+property_growth_mean = 0.055
 # 5% annualised vol fits Lisbon historical price swings (e.g. 2021's +11.7%)
 property_volatility  = 0.05
 
@@ -65,17 +65,31 @@ imi_rate     = 0.003  # 0.3% on VPT (Lisbon minimum — Câmara de Lisboa)
 # Statutory flat rate: 28% (IRS Código, Article 72).
 # Law 31/2024 (Diário da República): 30% of gains excluded for securities held 8+ years
 # → effective rate for a 30-yr hold ≈ 19.6%. Using statutory 28% as conservative baseline.
-capital_gains_tax = 0.20
+capital_gains_tax = 0.28
 
 # --- Purchase transaction costs (buyer only, day 1) ---
 # Source: Código do IMT (DL 287/2003, Art. 17) / Portal das Finanças IMT calculator.
 # For a €600,000 primary residence (habitação própria e permanente) in Portugal:
-#   IMT: €600,000 × 8% − deduction €21,568 = €26,432
-#   Imposto de Selo (stamp duty 0.8%):          ≈  €4,800
-#   Notary + land registry:                     ≈  €2,000
-#   Total:                                      ≈ €33,000
+#   IMT:    €600,000 × 8% − deduction €21,568 = €26,432
+#   Stamp duty on price (0.8%):              ≈  €4,800
+#   Notary + land registry:                  ≈  €2,000
+#   Stamp duty on loan (0.6% of loan):       ≈  €3,240
+#   Total:                                   ≈ €36,240
 # The renter avoids all of this and can invest the equivalent amount instead.
-purchase_transaction_costs = 33_000
+purchase_transaction_costs = (0.08 * property_price - 21_568
+                              + 0.008 * property_price
+                              + 2_000
+                              + 0.006 * (property_price - down_payment))
+
+# --- Property selling costs ---
+# Applied to buyer equity at every timestep (honest "if you sold today" view).
+# Agent commission: ~5% of sale price (AMI regulated, Decreto-Lei 228/2012).
+# IVA 23% on commission adds ~1.15% → total ~6.15%. Using 5% (IVA-exclusive).
+#
+# Property CGT (Art. 10 CIRS): default 0.0 (reinvestment exemption for primary
+# residence). Set to ~0.14 (50% of gains × 28%) for a non-reinvestment exit.
+property_selling_fee_rate = 0.05
+property_cgt_effective    = 0.00
 
 # --- Simulation settings ---
 simulations = 500  # sufficient for stable percentile bands; manageable for time-series
@@ -107,12 +121,17 @@ for sim in range(simulations):
     remaining_loan = loan_amount
     property_value = float(property_price)
 
-    # Renter invests: down payment + transaction costs they never pay.
-    # Total cash deployed day 1 is identical for both sides of the comparison:
-    #   Buyer  → €100k down payment + €33k IMT/fees out of pocket = €133k total
-    #   Renter → €133k into stocks immediately
+    # Renter invests: down payment + all transaction costs they never pay.
+    # Equalises day-1 cash deployed:
+    #   Buyer  → €60k down + ~€36k transaction costs = ~€96k out of pocket
+    #   Renter → ~€96k into the stock index immediately
     stock_portfolio       = float(down_payment + purchase_transaction_costs)
     investment_cost_basis = float(down_payment + purchase_transaction_costs)
+
+    # Buyer's surplus investment portfolio (funded in later years when
+    # rent grows past the buyer's monthly costs — symmetric with renter).
+    buyer_invest_balance    = 0.0
+    buyer_invest_cost_basis = 0.0
 
     current_rent = float(rent_initial)
 
@@ -168,16 +187,37 @@ for sim in range(simulations):
         # that money and invests it.
         # ----------------------------------------------------------
         buyer_total_cost = mortgage_payment + maintenance + imi
-        surplus          = buyer_total_cost - current_rent
 
+        # Cash flow direction:
+        #   monthly_surplus > 0 → buyer costs > rent → renter invests surplus
+        #   monthly_surplus < 0 → rent > buyer costs → buyer invests surplus
+        monthly_surplus = buyer_total_cost - current_rent
+
+        # Renter portfolio
         stock_portfolio *= (1 + monthly_stock_r)
+        if monthly_surplus > 0:
+            stock_portfolio       += monthly_surplus
+            investment_cost_basis += monthly_surplus
 
-        if surplus > 0:
-            stock_portfolio       += surplus
-            investment_cost_basis += surplus
+        # Buyer surplus portfolio (late years)
+        buyer_invest_balance *= (1 + monthly_stock_r)  # same market exposure
+        if monthly_surplus < 0:
+            buyer_surplus            = -monthly_surplus
+            buyer_invest_balance    += buyer_surplus
+            buyer_invest_cost_basis += buyer_surplus
 
         current_rent *= (1 + rent_growth / 12)
 
+        # ------ Buyer net worth (liquidation view) ------
+        property_gain      = property_value - property_price
+        property_cgt_cost  = max(0.0, property_gain) * property_cgt_effective
+        net_sale_proceeds  = property_value * (1 - property_selling_fee_rate) - remaining_loan - property_cgt_cost
+
+        buyer_gains       = max(0.0, buyer_invest_balance - buyer_invest_cost_basis)
+        buyer_invest_net  = buyer_invest_balance - buyer_gains * capital_gains_tax
+        buy_paths[sim, m] = net_sale_proceeds + buyer_invest_net
+
+        # ------ Renter net worth (liquidation view) ------
         # CGT approximated on accrued gains as-if liquidated this month
         gains    = max(0.0, stock_portfolio - investment_cost_basis)
         post_tax = stock_portfolio - gains * capital_gains_tax
