@@ -1,77 +1,96 @@
 # Rent vs. Buy: Financial Simulation (Lisbon Market)
 
-This is a comprehensive Python simulation tool designed to answer a common financial question: **Is it better to buy a home, or to rent and invest the difference in the stock market?**
+A rigorous, research-backed Python simulation to answer a critical financial question: **Is it better to buy a home in Lisbon, or to rent and invest the difference in the stock market?**
 
-This project was built to test a specific use-case based on realistic parameters for the Lisbon market, taking into account home appreciation, real rent prices, and investment growth over time. 
+This project provides a complete, side-by-side financial comparison tracking **net worth** over a 30-year period. It avoids common modeling mistakes by using realistic parameters sourced from the Portuguese market (Banco de Portugal, AT Portugal, Idealista, etc.).
 
-## Objective
-The main goal of this simulation is to provide a complete, side-by-side financial comparison tracking the *net worth* over a 30-year period (typical mortgage duration) rather than just looking at final numbers.
+---
 
-It models two scenarios symmetrically:
-1. **Buy Scenario**: Purchasing a property using available cash (split between the down payment and standard purchase costs/taxes). The remaining value is financed through a mortgage. It tracks property appreciation, mortgage amortization, variable interest rates, maintenance, and property taxes (IMI).
-2. **Rent + Invest Scenario**: Renting a property and investing the available cash (the avoided down payment and purchase transaction costs) into the stock market. It assumes compounding market returns and factors in monthly investments, rent inflation, and capital gains tax.
+## Scenario Comparison
 
-*(Note: The default parameters in the scripts represent a baseline Lisbon use-case: a €600,000 property, 10% down payment, €1,400 monthly rent, and 10% annual stock market returns. You can configure all of these to fit your own scenario.)*
+The simulation models two symmetric paths for a fixed amount of initial capital:
 
-Crucially, the code ensures cash flow symmetry. Whichever option is cheaper in a given month sees the surplus cash invested, giving a perfectly fair theoretical comparison. It ultimately calculates the liquidation value ("if you sold everything and paid taxes today") to plot net worth curves over time.
+1.  **Buy Scenario**: Purchase a property using available cash for the down payment and transaction costs (IMT, Stamp Duty, Notary). The remainder is financed via a mortgage. The model tracks property appreciation, mortgage amortization, variable interest rates, maintenance, and property taxes (IMI).
+2.  **Rent + Invest Scenario**: Rent a property and invest the *entire* initial capital (what would have been the down payment and purchase costs) into a global stock index fund immediately. Every month, the difference between the buyer's total costs (mortgage + maintenance + IMI) and the rent is invested.
 
-## Overview of the Implementation
+**Cash Flow Symmetry:** Whichever option is cheaper in a given month sees the surplus cash invested, ensuring a perfectly fair theoretical comparison of net worth.
 
-The simulation provides two modeling approaches out-of-the-box:
+---
 
-- `main.py`: A **deterministic model** where market conditions follow fixed annual growth rates, but interest rates experience semi-random uniform shifts (to model ECB cycles).
-- `monte_carlo.py`: A stochastic **Monte Carlo simulation**. This script models property appreciation and stock market returns as random variables with estimated historical volatilities (drawing normal distributions monthly) over 500 simulations to show median paths and percentile bands, mapping out the probabilistic risk and reward of both scenarios.
+## Technical Accuracy & Implementation
 
-### Key Factors Considered
-- **Symmetric Surplus Investing:** Both scenarios deploy the exact same capital on day 1 and every month thereafter. 
-- **Purchase Costs (IMT, Stamp Duty, Notary):** Buyers pay heavy transaction fees on day 1, which the renter invests right away.
-- **Selling Costs & Liquidation Taxes:** For property, agent commissions (5%) and potential Capital Gains Tax are baked into the net worth check. For the renting scenario, 28% stock capital gains tax is accounted for.
-- **Taxes (IMI):** Calculated locally (Lisbon minimum 0.3% rate) scaled against the VPT (Valor Patrimonial Tributário) – dynamically tracked.
-- **Property Maintenance:** Annual baseline for upkeep or condominium fees. 
-- **Inflation & Growth:** Sensible parameters for both property value growth (Lisbon historical averages) and rent inflation.
+Most basic calculators ignore the nuances of the Portuguese market. This model includes:
+
+*   **Upfront Cost Opportunity:** The renter invests the heavy transaction fees (IMT/Stamp Duty) on Day 1, which significantly impacts compounding.
+*   **Variable-Rate Amortization:** Recalculates monthly installments annually based on the remaining balance and term at new interest rates, mirroring the Portuguese Euribor model.
+*   **IMI on VPT:** Property tax (0.3%) is calculated on the **VPT** (Valor Patrimonial Tributário), not market price. In Lisbon, this effectively halves the tax burden compared to naive models.
+*   **Cost Basis Tracking:** Capital Gains Tax (CGT) is applied only to *realized gains* upon liquidation, not total portfolio value.
+*   **Volatility Scaling:** In Monte Carlo runs, monthly returns are scaled using $\sigma / \sqrt{12}$ to capture realistic market crashes and bull runs.
+
+---
+
+## Overview of the Models
+
+| File | Purpose |
+|------|---------|
+| `main.py` | **Deterministic Model**: A single run where property/rent growth is fixed. Only interest rates have randomness. Useful for seeing the "structure" and crossover points. |
+| `monte_carlo.py` | **Stochastic Model**: Runs 500+ independent simulations with random monthly draws for stocks and property growth. Produces percentile fan charts and win-rate statistics. |
+
+---
+
+## Configuration & Sourced Parameters
+
+Default values represent a baseline Lisbon scenario, but all parameters are configurable at the top of the script files.
+
+| Parameter | Default Value | Source / Rationale |
+|-----------|---------------|-------------------|
+| Property Value | €600,000 | Mid-tier Lisbon apartment |
+| Down Payment | 10% | Standard minimum for residents in Portugal |
+| Mortgage Rate | 3.5% + Vol | Euribor 6M + Bank Spread (Apr 2026 data) |
+| Initial Rent | €1,400 | T2 in outer Lisbon (Benfica/Lumiar) |
+| Stock Return | 10% (Mean) | S&P 500 30-year annualized historical average |
+| Property Growth | 4.5% (Mean) | Lisbon 5-year average (Confidencial Imobiliário) |
+| Maintenance | 1% of Value | Industry rule-of-thumb; covers condo fees and repairs |
+| Capital Gains Tax | 20% | Effective rate reflecting Law 31/2024 (30% exclusion for 8+ yr holds) |
+| Purchase Costs | ~€33,000 | Portuguese IMT, Stamp Duty, and Notary fees for a €600k property |
+
+---
 
 ## Getting Started
 
 ### Prerequisites
 
-- Python 3.10+
+- Python 3.10+ (Tested on 3.13)
 - Dependencies: `numpy`, `matplotlib`
 
 ### Installation
 
-Clone the repository and install the dependencies:
-
 ```bash
 pip install numpy matplotlib
+# OR if using uv:
+uv sync
 ```
-*(Or use a modern Python tool like `uv sync` if applicable)*
 
 ### Usage
 
-1. **Deterministic Run**  
-   To see a single scenario run tracking standard parameter assumptions with a plotted comparison curve:
-   ```bash
-   python main.py
-   ```
+1.  **Deterministic Run**  
+    ```bash
+    uv run python main.py
+    ```
+2.  **Monte Carlo Probabilistic Run**  
+    ```bash
+    uv run python monte_carlo.py
+    ```
 
-2. **Monte Carlo Probabilistic Run**  
-   To run 500 stochastic simulations and map out the confidence intervals for both scenarios:
-   ```bash
-   python monte_carlo.py
-   ```
+---
 
-Both scripts will display a Matplotlib line chart tracking Net Worth visually over 30 years and print out the summary—and the "Winner"—into your console.
+## Limitations & Assumptions
 
-## Configuration Parameters
-You can adjust the parameters directly at the top of either file (`main.py` or `monte_carlo.py`) to see how outcomes change. They currently default to the Lisbon market:
-- Property Value: `€600,000`
-- Cash down payment: `€60,000` (10%)
-- Initial Monthly Rent: `€1,400`
-- Mortgage Duration: `30 Years`
-- Base Interest: `3.3% + 1.0% volatility`
-- Investment Return: `10% annual`
-- Property Growth: `4.5% to 5.5% annual`
-- Rent Growth: `3% annual`
+- **Lifestyle Assumption**: The default assumes the renter lives in a more modest apartment than the buyer to prioritize investment. For a "like-for-like" quality comparison, increase the `rent_initial` parameter.
+- **Leverage**: Property appreciation applies to the full market value, not just equity. This correctly models the primary economic advantage of buying.
+- **Selling Costs**: Estate agent commissions (~5%) and property-specific liquidation taxes are factored into the final Net Worth calculation.
+
+---
 
 ## License
 
