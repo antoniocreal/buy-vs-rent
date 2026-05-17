@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy vs. Rent: A Lisbon Case Study</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --card-bg: #ffffff;
+            --accent: #3b82f6;
+            --green: #16a34a;
+            --green-bg: #f0fdf4;
+            --green-border: #bbf7d0;
+            --amber: #b45309;
+            --amber-bg: #fffbeb;
+            --amber-border: #fde68a;
+            --red: #dc2626;
+            --red-bg: #fef2f2;
+            --red-border: #fecaca;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--text);
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tag-row {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .tag {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.75rem;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #1e40af;
+            font-weight: 500;
+        }
+
+        section {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        section.new {
+            border-left-color: var(--green);
+        }
+
+        section.warning {
+            border-left-color: var(--amber);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        section.new h2 {
+            color: var(--green);
+        }
+
+        section.warning h2 {
+            color: var(--amber);
+        }
+
+        h2 .icon {
+            font-size: 1.4rem;
+        }
+
+        ul {
+            padding-left: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.75rem;
+        }
+
+        .highlight {
+            background: #eff6ff;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #dbeafe;
+            margin: 1rem 0;
+        }
+
+        .highlight.green {
+            background: var(--green-bg);
+            border-color: var(--green-border);
+        }
+
+        .highlight.amber {
+            background: var(--amber-bg);
+            border-color: var(--amber-border);
+        }
+
+        .highlight.red {
+            background: var(--red-bg);
+            border-color: var(--red-border);
+        }
+
+        .new-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.15rem 0.5rem;
+            background: var(--green-bg);
+            color: var(--green);
+            border: 1px solid var(--green-border);
+            border-radius: 999px;
+            vertical-align: middle;
+            margin-left: 0.5rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .comparison-grid .card {
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .comparison-grid .card.buy {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .comparison-grid .card.rent {
+            background: var(--green-bg);
+            border-color: var(--green-border);
+        }
+
+        .comparison-grid .card h4 {
+            margin: 0 0 0.5rem;
+            font-size: 0.95rem;
+            color: var(--secondary);
+        }
+
+        .comparison-grid .card .big-num {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .comparison-grid .card.buy .big-num { color: var(--primary); }
+        .comparison-grid .card.rent .big-num { color: var(--green); }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+
+        .data-table th {
+            background: #f1f5f9;
+            text-align: left;
+            padding: 0.6rem 0.8rem;
+            font-weight: 600;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .data-table td {
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table .winner {
+            font-weight: 600;
+            color: var(--green);
+        }
+
+        .data-table .loser {
+            color: var(--secondary);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-bottom: 2rem;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Buy vs. Rent + Invest</h1>
+            <p class="subtitle">A quantitative case study for Lisbon — when each strategy wins, and why the price-to-rent ratio is everything.</p>
+            <div class="tag-row">
+                <span class="tag">Lisbon, Portugal</span>
+                <span class="tag">30-year horizon</span>
+                <span class="tag">Variable-rate mortgage</span>
+                <span class="tag">10% stock return</span>
+                <span class="tag">4.5% property appreciation</span>
+            </div>
+        </header>
+
+        <!-- ── ORIGINAL SECTIONS ── -->
+
+        <section id="leverage">
+            <h2><span class="icon">📐</span> Leverage Amplifies Returns</h2>
+            <p>When buying a property, the buyer uses a relatively small amount of capital to control a much larger asset.</p>
+            <div class="highlight">
+                <strong>Example:</strong> A €60,000 down payment controls a €600,000 property. A 4.5% annual appreciation yields €27,000 in value growth — a 45% return on the initial capital in year one alone.
+            </div>
+            <p>In contrast, a renter invests a smaller base of capital initially, so even with higher stock returns, the absolute gains are smaller in the early years. This is why the buyer often leads in the mid-term despite a structurally lower-return asset.</p>
+        </section>
+
+        <section id="amortization">
+            <h2><span class="icon">💳</span> Mortgage Amortization as Forced Investment</h2>
+            <p>Each mortgage payment is split between:</p>
+            <ul>
+                <li><strong>Interest:</strong> A pure cost of borrowing.</li>
+                <li><strong>Principal repayment:</strong> Increases your equity in the home.</li>
+            </ul>
+            <p>The principal portion is effectively a form of forced saving. Every month, debt is converted into ownership, increasing net worth regardless of market appreciation.</p>
+            <p>Unlike the buyer who builds equity automatically, the renter only builds wealth through voluntary investment of surplus cash — which requires financial discipline to maintain consistently over 30 years.</p>
+        </section>
+
+        <section id="exposure">
+            <h2><span class="icon">📈</span> Full Exposure to Asset Growth from Day One</h2>
+            <p>The buyer is fully exposed to the entire property value from the start. Even modest appreciation compounds on a large base.</p>
+            <p>Meanwhile, the renter's portfolio starts smaller and contributions accumulate gradually over time, creating a structural advantage for the buyer in the early and middle years — until stock compounding catches up.</p>
+        </section>
+
+        <section id="reversal">
+            <h2><span class="icon">⏳</span> Why This Advantage Disappears Over Time</h2>
+            <p>Over longer horizons, the dynamics reverse due to three factors:</p>
+            <ul>
+                <li><strong>Leverage decline:</strong> As the mortgage is paid off, the amplification effect vanishes.</li>
+                <li><strong>Yield differential:</strong> Property returns (~4.5%/yr in Lisbon) are structurally lower than long-run stock returns (~10%/yr).</li>
+                <li><strong>Compounding:</strong> The renter's investment portfolio eventually reaches a size where exponential growth overcomes the buyer's head start.</li>
+            </ul>
+        </section>
+
+        <!-- ── NEW SECTIONS ── -->
+
+        <section id="cashflow" class="new">
+            <h2><span class="icon">💸</span> The Monthly Cash Flow Is the Real Driver <span class="new-badge">New</span></h2>
+            <p>The most common misconception is assuming that buying is cheaper than renting month-to-month. In Lisbon's expensive market, the opposite is true — especially with a 100% mortgage.</p>
+            <p>With a €600k property and a full bank loan at 3.2% over 30 years:</p>
+
+            <div class="comparison-grid">
+                <div class="card buy">
+                    <h4>🏠 Buyer pays monthly</h4>
+                    <p class="big-num">€3,170</p>
+                    <ul style="font-size: 0.9rem; margin: 0.5rem 0 0; padding-left: 1.2rem;">
+                        <li>Mortgage: €2,595</li>
+                        <li>Maintenance (1%/yr): €500</li>
+                        <li>IMI (0.15% effective): €75</li>
+                    </ul>
+                </div>
+                <div class="card rent">
+                    <h4>📈 Renter pays monthly</h4>
+                    <p class="big-num">€1,400</p>
+                    <ul style="font-size: 0.9rem; margin: 0.5rem 0 0; padding-left: 1.2rem;">
+                        <li>Rent (modest Lisbon T2)</li>
+                        <li>No maintenance costs</li>
+                        <li>No property tax</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="highlight green">
+                <strong>Renter's monthly surplus to invest: €1,770 — every single month.</strong> At 10%/yr compounding, this alone grows to ~€3.95M over 30 years (before the surplus gradually shrinks as rent rises).
+            </div>
+
+            <p>The buyer has cheaper months eventually — around year 23, rising rent (~3%/yr) overtakes the fixed mortgage cost. But by then, 23 years of compounding have built an insurmountable lead for the renter.</p>
+        </section>
+
+        <section id="price-to-rent" class="new">
+            <h2><span class="icon">⚖️</span> The Price-to-Rent Ratio Is the Deciding Variable <span class="new-badge">New</span></h2>
+            <p>The same rent and the same stock return produce completely opposite conclusions depending on the property price. This was tested directly for Lisbon:</p>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Scenario</th>
+                        <th>Monthly buyer cost</th>
+                        <th>Renter surplus/mo</th>
+                        <th>30-yr buy NW</th>
+                        <th>30-yr rent NW</th>
+                        <th>Winner</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>€600k property</strong></td>
+                        <td>€3,170</td>
+                        <td>€1,770</td>
+                        <td class="loser">€2.19M</td>
+                        <td class="winner">€3.36M</td>
+                        <td class="winner">Rent +€1.17M</td>
+                    </tr>
+                    <tr>
+                        <td><strong>€400k property</strong></td>
+                        <td>€2,113</td>
+                        <td>€713</td>
+                        <td class="winner">€1.48M</td>
+                        <td class="loser">€1.08M</td>
+                        <td class="winner">Buy +€392k</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>Same rent (€1,400/mo). Same stock return (10%). Same interest rate (3.2%). Same property appreciation (4.5%). Only the purchase price changes — and the winner flips entirely.</p>
+
+            <div class="highlight amber">
+                <strong>Rule of thumb:</strong> When the monthly mortgage + costs significantly exceed local rent, renting and investing the difference is likely the better wealth-building strategy. When they are close (or the mortgage is cheaper), buying wins.
+            </div>
+        </section>
+
+        <section id="lisbon-context" class="new">
+            <h2><span class="icon">🏙️</span> Why Lisbon Is a Special Case <span class="new-badge">New</span></h2>
+            <p>Lisbon has one of the highest price-to-rent ratios in Europe, which systematically favours renting for expensive properties:</p>
+            <ul>
+                <li><strong>Median asking price:</strong> ~€5,900/m² in Lisbon city (Idealista, Jan 2026) — a 70m² T2 costs ~€413k+</li>
+                <li><strong>Median rent (new contracts):</strong> ~€16/m² in Lisbon (INE, 2025) — same 70m² T2 at ~€1,120–1,500/month</li>
+                <li><strong>Euribor 6M:</strong> stabilised at ~2.1% end-2025; total mortgage rate ~3.2% (Euribor + ~1.1% bank spread)</li>
+                <li><strong>Property appreciation forecast:</strong> 3.8%–5.5%/yr over the next decade (Investropa, 2026)</li>
+                <li><strong>Rent increase cap:</strong> 2.24% for existing contracts in 2026 (AT Portugal), but new leases are rising faster</li>
+            </ul>
+            <div class="highlight red">
+                <strong>Important:</strong> Portuguese banks typically do not offer 100% LTV mortgages. Most require a minimum 10–20% down payment. A 100% loan scenario is modelled here to isolate the mechanics; real buyers must factor in the equity they bring — which changes the cash flow balance significantly.
+            </div>
+        </section>
+
+        <section id="transaction-costs" class="new">
+            <h2><span class="icon">🧾</span> Transaction Costs the Renter Avoids <span class="new-badge">New</span></h2>
+            <p>One often-overlooked edge for the renter: they avoid all upfront purchase costs and can invest that cash on day one instead.</p>
+            <p>For a €600k primary residence in Portugal (habitação própria e permanente):</p>
+            <ul>
+                <li><strong>IMT (transfer tax):</strong> ~€26,432 — bracket formula: 8% × €600k − €21,568 deduction</li>
+                <li><strong>Imposto de Selo (stamp duty on price):</strong> 0.8% = €4,800</li>
+                <li><strong>Stamp duty on mortgage loan:</strong> 0.6% × €600k = €3,600</li>
+                <li><strong>Notary + land registry:</strong> ~€2,000</li>
+                <li><strong>Total day-one costs (€600k):</strong> ~€36,832 — invested by the renter instead</li>
+            </ul>
+            <p>For a €400k property the same costs drop to ~€18,032 (IMT relief is proportionally larger at lower brackets), giving the renter a smaller but still meaningful head start.</p>
+        </section>
+
+        <section id="imi-note" class="new">
+            <h2><span class="icon">🏛️</span> IMI: The Tax That's Half What People Think <span class="new-badge">New</span></h2>
+            <p>A common modelling error is applying the IMI rate directly to the market value of the property. In Portugal, IMI is levied on the <strong>Valor Patrimonial Tributário (VPT)</strong> — the fiscal valuation — not the market value.</p>
+            <div class="highlight">
+                <strong>In Lisbon:</strong> VPT ≈ 50% of market value. Lisbon's statutory IMI rate is 0.3% (the minimum). So the effective rate on market value is only <strong>0.15%</strong> — not 0.3%. Applying 0.3% to market value overstates the annual tax burden by roughly 2×.
+            </div>
+            <p>On a €600k property this means ~€900/yr in IMI (not €1,800), or €75/month.</p>
+        </section>
+
+        <!-- ── SUMMARY (updated) ── -->
+
+        <section id="summary">
+            <h2><span class="icon">📋</span> Summary</h2>
+            <p><strong>Buying leads early/mid-period because:</strong></p>
+            <ul>
+                <li>Leveraged exposure to a large asset from day one.</li>
+                <li>Steady conversion of debt into equity (forced savings).</li>
+                <li>Appreciation applies to the full asset base immediately.</li>
+            </ul>
+            <p><strong>Renting wins in the long run (for expensive properties) because:</strong></p>
+            <ul>
+                <li>Higher expected returns from the stock market (10% vs 4.5%).</li>
+                <li>Exponential compounding becomes the dominant force after ~15 years.</li>
+                <li>Large monthly surplus to invest when buyer costs far exceed rent.</li>
+                <li>No debt drag, no transaction costs, no maintenance, no IMI.</li>
+            </ul>
+            <p><strong>But buying wins when the price-to-rent ratio is lower:</strong></p>
+            <ul>
+                <li>At €400k (same €1,400 rent), buy outperforms by €392k over 30 years.</li>
+                <li>The smaller the renter's monthly surplus, the harder it is for compounding to overcome property leverage.</li>
+                <li>A large down payment also shifts the balance toward buying by reducing mortgage cost.</li>
+            </ul>
+            <div class="highlight green">
+                <strong>The single most important number:</strong> monthly buyer cost minus local rent. If it's large and positive (renter has big surplus), rent and invest. If it's small or negative (buyer is cheaper), buy.
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Buy vs. Rent Analysis • Lisbon Case Study • Built with Claude &amp; Gemini CLI</p>
+        </footer>
+    </div>
+</body>
+</html>
