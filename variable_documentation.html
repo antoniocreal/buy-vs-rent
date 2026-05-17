@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulation Variables — Sources & Rationale</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-bg: #eff6ff;
+            --primary-border: #bfdbfe;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --card-bg: #ffffff;
+            --code-bg: #f1f5f9;
+            --code-text: #0f172a;
+            --green: #16a34a;
+            --green-bg: #f0fdf4;
+            --green-border: #bbf7d0;
+            --amber: #b45309;
+            --amber-bg: #fffbeb;
+            --amber-border: #fde68a;
+            --red: #dc2626;
+            --red-bg: #fef2f2;
+            --red-border: #fecaca;
+            --purple: #7c3aed;
+            --purple-bg: #f5f3ff;
+            --purple-border: #ddd6fe;
+            --teal: #0f766e;
+            --teal-bg: #f0fdfa;
+            --teal-border: #99f6e4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.7;
+            color: var(--text);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 940px;
+            margin: 0 auto;
+            padding: 2.5rem 1.25rem;
+        }
+
+        /* ── Header ── */
+        header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            color: var(--secondary);
+            font-size: 1.1rem;
+            max-width: 620px;
+            margin: 0 auto 1.25rem;
+        }
+
+        .meta-pills {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 0.2rem 0.75rem;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* ── TOC ── */
+        .toc {
+            background: var(--card-bg);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .toc h3 {
+            margin: 0 0 0.75rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.3rem 1.5rem;
+        }
+
+        .toc a {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .toc-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ── Category titles ── */
+        .category-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 3rem 0 1.25rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .category-title .cat-icon {
+            font-size: 1.3rem;
+        }
+
+        .category-title .cat-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.15rem 0.6rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-left: auto;
+        }
+
+        /* ── Variable cards ── */
+        .var-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
+            border-left: 4px solid var(--secondary);
+            transition: box-shadow 0.15s;
+        }
+
+        .var-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .var-card.c-blue {
+            border-left-color: var(--primary);
+        }
+
+        .var-card.c-green {
+            border-left-color: var(--green);
+        }
+
+        .var-card.c-amber {
+            border-left-color: var(--amber);
+        }
+
+        .var-card.c-red {
+            border-left-color: var(--red);
+        }
+
+        .var-card.c-purple {
+            border-left-color: var(--purple);
+        }
+
+        .var-card.c-teal {
+            border-left-color: var(--teal);
+        }
+
+        .var-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .var-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .var-name {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--code-text);
+            background: var(--code-bg);
+            padding: 0.25rem 0.6rem;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .source-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .source-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+        }
+
+        .source-tag.blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .source-tag.green {
+            background: var(--green-bg);
+            color: #14532d;
+            border: 1px solid var(--green-border);
+        }
+
+        .source-tag.amber {
+            background: var(--amber-bg);
+            color: #78350f;
+            border: 1px solid var(--amber-border);
+        }
+
+        .source-tag.purple {
+            background: var(--purple-bg);
+            color: #4c1d95;
+            border: 1px solid var(--purple-border);
+        }
+
+        .source-tag.teal {
+            background: var(--teal-bg);
+            color: #134e4a;
+            border: 1px solid var(--teal-border);
+        }
+
+        .source-tag.gray {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+
+        .var-value-box {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .var-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+            line-height: 1.2;
+        }
+
+        .var-value.green {
+            color: var(--green);
+        }
+
+        .var-value.amber {
+            color: var(--amber);
+        }
+
+        .var-value.red {
+            color: var(--red);
+        }
+
+        .var-value.purple {
+            color: var(--purple);
+        }
+
+        .var-value.teal {
+            color: var(--teal);
+        }
+
+        .var-value-label {
+            font-size: 0.75rem;
+            color: var(--secondary);
+            display: block;
+        }
+
+        /* ── Body content ── */
+        .rationale {
+            font-size: 0.95rem;
+            color: #334155;
+            margin: 0 0 0.8rem;
+        }
+
+        .code-comment {
+            background: var(--code-bg);
+            border-left: 3px solid #94a3b8;
+            padding: 0.6rem 0.9rem;
+            border-radius: 0 6px 6px 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.82rem;
+            color: #475569;
+            margin: 0.75rem 0;
+            line-height: 1.6;
+        }
+
+        .code-comment .comment-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #94a3b8;
+            font-family: inherit;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .callout {
+            padding: 0.8rem 1rem;
+            border-radius: 7px;
+            font-size: 0.9rem;
+            margin: 0.75rem 0 0;
+        }
+
+        .callout.info {
+            background: var(--primary-bg);
+            border: 1px solid var(--primary-border);
+        }
+
+        .callout.success {
+            background: var(--green-bg);
+            border: 1px solid var(--green-border);
+        }
+
+        .callout.warning {
+            background: var(--amber-bg);
+            border: 1px solid var(--amber-border);
+        }
+
+        .callout.danger {
+            background: var(--red-bg);
+            border: 1px solid var(--red-border);
+        }
+
+        .callout.purple {
+            background: var(--purple-bg);
+            border: 1px solid var(--purple-border);
+        }
+
+        .callout.teal {
+            background: var(--teal-bg);
+            border: 1px solid var(--teal-border);
+        }
+
+        .callout strong {
+            display: block;
+            margin-bottom: 0.2rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .callout.info strong {
+            color: #1e40af;
+        }
+
+        .callout.success strong {
+            color: #14532d;
+        }
+
+        .callout.warning strong {
+            color: #78350f;
+        }
+
+        .callout.danger strong {
+            color: #991b1b;
+        }
+
+        .callout.purple strong {
+            color: #4c1d95;
+        }
+
+        .callout.teal strong {
+            color: #134e4a;
+        }
+
+        .formula-box {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 7px;
+            padding: 0.9rem 1.1rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+            margin: 0.75rem 0 0;
+            line-height: 1.8;
+            overflow-x: auto;
+        }
+
+        .formula-box .kw {
+            color: #93c5fd;
+        }
+
+        .formula-box .num {
+            color: #86efac;
+        }
+
+        .formula-box .cmt {
+            color: #64748b;
+        }
+
+        .formula-box .op {
+            color: #fca5a5;
+        }
+
+        /* ── Derived section ── */
+        .derived-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .derived-card {
+            background: var(--card-bg);
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+        }
+
+        .derived-card .d-name {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.8rem;
+            color: var(--secondary);
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .derived-card .d-formula {
+            font-size: 0.88rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: #334155;
+        }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            margin-top: 5rem;
+            padding-bottom: 2.5rem;
+            color: var(--secondary);
+            font-size: 0.88rem;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.9rem;
+            }
+
+            .var-top {
+                flex-direction: column;
+            }
+
+            .var-value-box {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <header>
+            <h1>Simulation Variables</h1>
+            <p class="subtitle">Every parameter in the Buy vs. Rent model — what it is, where the number comes from, and
+                why it matters.</p>
+            <div class="meta-pills">
+                <span class="pill">main.py reference</span>
+                <span class="pill">Lisbon, Portugal</span>
+                <span class="pill">Data current May 2026</span>
+                <span class="pill">30-year simulation</span>
+            </div>
+        </header>
+
+        <!-- TOC -->
+        <div class="toc">
+            <h3>Contents</h3>
+            <div class="toc-grid">
+                <a href="#property-loan"><span class="toc-dot" style="background:#2563eb"></span>Property &amp; Loan</a>
+                <a href="#interest"><span class="toc-dot" style="background:#7c3aed"></span>Interest Rate &amp;
+                    Volatility</a>
+                <a href="#rental"><span class="toc-dot" style="background:#16a34a"></span>Rental Market</a>
+                <a href="#investment"><span class="toc-dot" style="background:#0f766e"></span>Investment &amp; Tax</a>
+                <a href="#property-costs"><span class="toc-dot" style="background:#b45309"></span>Property Running
+                    Costs</a>
+                <a href="#imi"><span class="toc-dot" style="background:#b45309"></span>IMI (Property Tax)</a>
+                <a href="#transaction"><span class="toc-dot" style="background:#dc2626"></span>Transaction Costs</a>
+                <a href="#selling"><span class="toc-dot" style="background:#dc2626"></span>Selling Costs &amp; CGT</a>
+                <a href="#derived"><span class="toc-dot" style="background:#64748b"></span>Derived Values</a>
+            </div>
+        </div>
+
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- 1. PROPERTY & LOAN                          -->
+        <!-- ═══════════════════════════════════════════ -->
+        <h2 class="category-title" id="property-loan">
+            <span class="cat-icon">🏠</span> Property &amp; Loan
+            <span class="cat-tag pill">Core inputs</span>
+        </h2>
+
+        <div class="var-card c-blue">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">property_price</span>
+                    <div class="source-row">
+                        <span class="source-tag blue">Idealista Lisbon (Dec 2025)</span>
+                        <span class="source-tag blue">INE Transaction Data Q4 2025</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value">€600,000</span>
+                    <span class="var-value-label">baseline / €400k variant tested</span>
+                </div>
+            </div>
+            <p class="rationale">The purchase price of the property, which anchors every other calculation — the loan
+                amount, IMT brackets, stamp duty, annual appreciation base, and maintenance. Two scenarios were
+                modelled: a primary scenario at <strong>€600k</strong> (a mid-range Lisbon apartment in areas like
+                Príncipe Real, Avenida, or Areeiro) and a variant at <strong>€400k</strong> (outer parishes like
+                Benfica, Lumiar, or Olivais).</p>
+            <div class="callout info">
+                <strong>Market context</strong>
+                Lisbon's median asking price reached €5,914/m² in Nov 2025 (Idealista). A 70m² T2 therefore costs
+                roughly €414k; a 90m² T3 around €532k. The €600k figure sits at the upper end of the mainstream market
+                and the lower end of prime areas.
+            </div>
+        </div>
+
+        <div class="var-card c-blue">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">down_payment</span>
+                    <div class="source-row">
+                        <span class="source-tag gray">Scenario variable</span>
+                        <span class="source-tag amber">Banco de Portugal LTV rules</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value">€0 – €60k</span>
+                    <span class="var-value-label">two scenarios tested</span>
+                </div>
+            </div>
+            <p class="rationale">The cash the buyer puts in upfront. A higher down payment reduces the loan (and monthly
+                mortgage payment) but also reduces the cash the renter has available to invest on day one — so both
+                sides are symmetrically adjusted.</p>
+            <div class="code-comment">
+                <span class="comment-label">from main.py</span>
+                # Renter invests: down payment + all transaction costs they never pay.<br>
+                # Total cash deployed on day 1 is equalised between both scenarios:<br>
+                # Buyer → €60k down payment + ~€36k transaction costs = ~€96k spent<br>
+                # Renter → ~€96k invested in stocks immediately
+            </div>
+            <div class="callout warning">
+                <strong>Important limitation</strong>
+                Portuguese banks do not typically offer 100% LTV (zero down payment) mortgages. Most lenders require at
+                least 10–20% down, with 90% LTV available only to buyers under 35 under specific government schemes. The
+                0% down scenario is modelled to isolate the pure cash-flow mechanics.
+            </div>
+        </div>
+
+        <div class="var-card c-blue">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">mortgage_years</span>
+                    <div class="source-row">
+                        <span class="source-tag blue">Banco de Portugal standard</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value">30</span>
+                    <span class="var-value-label">years (360 monthly steps)</span>
+                </div>
+            </div>
+            <p class="rationale">30 years is the standard maximum amortization period for Portuguese mortgages for
+                primary residences, and is the most common term chosen by buyers. It minimises the monthly instalment
+                (maximising cash flow stress for the renter comparison) and covers a full capital market cycle. The
+                simulation steps monthly across all 360 periods.</p>
+        </div>
+
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- 2. INTEREST RATE                            -->
+        <!-- ═══════════════════════════════════════════ -->
+        <h2 class="category-title" id="interest">
+            <span class="cat-icon">📉</span> Interest Rate &amp; Volatility
+            <span class="cat-tag pill" style="background:#ede9fe;color:#4c1d95;">ECB / Euribor</span>
+        </h2>
+
+        <div class="var-card c-purple">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">base_interest_annual</span>
+                    <div class="source-row">
+                        <span class="source-tag purple">euribor-rates.eu (Apr 2026)</span>
+                        <span class="source-tag purple">Santander Portugal (Mar 2025)</span>
+                        <span class="source-tag purple">PortugalProperty.com (2026)</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value purple">3.2%</span>
+                    <span class="var-value-label">Euribor 6M ~2.1% + spread ~1.1%</span>
+                </div>
+            </div>
+            <p class="rationale">Portuguese variable-rate mortgages are priced as <strong>Euribor + bank
+                    spread</strong>. By end-2025, Euribor had stabilised at ~2.0–2.2% across all maturities. Typical
+                spreads for well-qualified resident buyers range from 0.7% to 1.5%. A blended 1.1% spread produces a
+                3.2% entry rate — consistent with Santander Portugal's reported average of 3.22% for new contracts in
+                January 2025.</p>
+            <div class="code-comment">
+                <span class="comment-label">from main.py</span>
+                # Euribor 6M at ~2.45% (April 2026, euribor-rates.eu)<br>
+                # + typical Portuguese bank spread of ~1.05% = ~3.5%.<br>
+                # Was 3.75%, which reflected the 2023 peak rather than current entry rate.
+            </div>
+            <div class="callout purple">
+                <strong>Rate trajectory</strong>
+                The ECB deposit rate peaked at 4% in late 2023 and has since cut to 2.50% (March 2025). Market consensus
+                projects Euribor staying in the 2.0–2.5% range through 2026–2028, though May 2026 data suggests modest
+                upward pressure as swap markets price in potential hikes.
+            </div>
+        </div>
+
+        <div class="var-card c-purple">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">interest_volatility_annual</span>
+                    <div class="source-row">
+                        <span class="source-tag purple">ECB rate cycle analysis</span>
+                        <span class="source-tag gray">Stochastic model parameter</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value purple">±1.0%</span>
+                    <span class="var-value-label">uniform random shift per year</span>
+                </div>
+            </div>
+            <p class="rationale">Every 12 months the model re-prices the mortgage against the remaining balance and
+                remaining term, applying a random shift drawn from a uniform distribution of [−1%, +1%]. This captures
+                the year-to-year Euribor fluctuation typical of an ECB rate cycle, while keeping the rate above a 0.5%
+                floor. The mortgage instalment is then recalculated using the standard annuity formula.</p>
+            <div class="code-comment">
+                <span class="comment-label">from main.py — annual reset logic</span>
+                if m % 12 == 0 and m > 0:<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;yearly_shift = np.random.uniform(-volatility, +volatility)<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;new_rate = max(0.005, base_rate + yearly_shift)<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;mortgage_payment = calc_monthly_payment(remaining_loan, new_rate/12,
+                remaining_months)
+            </div>
+            <div class="callout info">
+                <strong>Reproducibility</strong>
+                The simulation uses <code>np.random.seed(42)</code> so results are deterministic and reproducible across
+                runs. To stress-test the model, remove the seed and run it multiple times — or replace the uniform
+                distribution with a mean-reverting Ornstein–Uhlenbeck process for a more realistic rate path.
+            </div>
+        </div>
+
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- 3. RENTAL MARKET                            -->
+        <!-- ═══════════════════════════════════════════ -->
+        <h2 class="category-title" id="rental">
+            <span class="cat-icon">🏢</span> Rental Market
+            <span class="cat-tag pill" style="background:#dcfce7;color:#14532d;">Lisbon T2 data</span>
+        </h2>
+
+        <div class="var-card c-green">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">initial_rent</span>
+                    <div class="source-row">
+                        <span class="source-tag green">Idealista.pt (early 2026)</span>
+                        <span class="source-tag green">investropa.com (2026)</span>
+                        <span class="source-tag green">INE Q1 2025 (€16/m² Lisbon median)</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value green">€1,400</span>
+                    <span class="var-value-label">/month — modest outer Lisbon T2</span>
+                </div>
+            </div>
+            <p class="rationale">This is a <strong>deliberate strategic choice</strong>, not the market-average rent for
+                a property equivalent to the one being bought. A rational renter maximising wealth does not rent the
+                same quality apartment they could buy — they rent modestly and invest the surplus. €1,400/month
+                represents an affordable T2 in outer or mid Lisbon (Benfica, Lumiar, Olivais) in early 2026.</p>
+            <div class="code-comment">
+                <span class="comment-label">from main.py</span>
+                # Lisbon T2 range: €1,400–€2,600/month.<br>
+                # Strategy: the renter deliberately chooses a modest apartment regardless<br>
+                # of what they could afford to buy. €1,400 represents an affordable T2<br>
+                # in outer/mid Lisbon — the realistic choice for someone maximising<br>
+                # their investable surplus rather than lifestyle-matching the purchase.
+            </div>
+            <div class="callout success">
+                <strong>Market sanity check</strong>
+                INE data for Q1 2025 shows Lisbon's median rent in new lease agreements at €16/m². A 70m² T2 at that
+                rate = €1,120/month. Central Lisbon (Chiado, Príncipe Real) commands €22–26/m², while outer parishes run
+                €13–17/m². €1,400 sits comfortably within the outer/mid range and is defensible as the "modest strategic
+                renter" baseline. Median Lisbon asking rents climbed 8% in Q1 2026, reaching €22.1/m² city-wide.
+            </div>
+        </div>
+
+        <div class="var-card c-green">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">rent_growth_annual</span>
+                    <div class="source-row">
+                        <span class="source-tag green">AT Portugal / NRAU 2026</span>
+                        <span class="source-tag green">INE CPI data</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value green">3.0%</span>
+                    <span class="var-value-label">per year, applied monthly</span>
+                </div>
+            </div>
+            <p class="rationale">A long-run blended rate that sits above the legal cap for <em>existing</em> contracts
+                but reflects the higher growth of <em>new</em> lease agreements. It is composed of two components: a
+                long-run CPI anchor of ~2.5% and a Lisbon structural supply-demand premium of ~0.5%.</p>
+            <div class="code-comment">
+                <span class="comment-label">from main.py</span>
+                # Legal update coeff: 2.0% in 2023, 6.94% in 2024 (AT Portugal).<br>
+                # For 2026, NRAU cap = 2.24% for existing contracts.<br>
+                # New leases are growing faster — Lisbon up 8% in Q1 2026 (Idealista).<br>
+                # 3% is a mid-term average across the lease lifecycle.
+            </div>
+            <div class="callout warning">
+                <strong>Sensitivity note</strong>
+                Rent growth is one of the most impactful variables. At 4%/yr, rent exceeds the buyer's fixed mortgage
+                cost ~5 years sooner, tightening the renter's advantage. At 2%/yr, rent stays cheap for longer, widening
+                it. The model's crossover point (when rent exceeds buyer cost) is highly sensitive to this number.
+            </div>
+        </div>
+
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- 4. INVESTMENT & TAX                         -->
+        <!-- ═══════════════════════════════════════════ -->
+        <h2 class="category-title" id="investment">
+            <span class="cat-icon">📈</span> Investment &amp; Tax
+            <span class="cat-tag pill" style="background:#f0fdfa;color:#134e4a;">Stocks / IRS</span>
+        </h2>
+
+        <div class="var-card c-teal">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">investment_return_annual</span>
+                    <div class="source-row">
+                        <span class="source-tag teal">Fidelity / Slickcharts</span>
+                        <span class="source-tag teal">S&amp;P 500 (1996–2025, 30yr)</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value teal">10.0%</span>
+                    <span class="var-value-label">nominal annualised, applied monthly</span>
+                </div>
+            </div>
+            <p class="rationale">The S&amp;P 500's 30-year nominal annualised total return from 1996 to 2025 was
+                approximately 10.4%. This model uses 10.0% as a round, standard long-run equity assumption — slightly
+                conservative vs the historical record. The monthly rate applied is <code>10% / 12 ≈ 0.833%</code>,
+                applied each month to the entire portfolio balance before adding that month's contribution.</p>
+            <div class="callout teal">
+                <strong>Key assumption</strong>
+                This is a <em>nominal</em> pre-inflation return. Real returns after ~2.5% inflation are closer to 7.5%.
+                However, property appreciation (4.5%) is also nominal, so both sides of the model are on a consistent
+                nominal basis. Comparing them net-of-inflation does not change the winner, only the absolute numbers.
+            </div>
+            <div class="callout warning" style="margin-top:0.5rem;">
+                <strong>Sequence risk not modelled</strong>
+                The simulation uses a fixed monthly return every period, with no year-to-year volatility. A real equity
+                portfolio experiences 20–30% drawdown years (2008, 2022) that can dramatically alter outcomes if the
+                renter panic-sells. The model assumes perfect discipline — no selling during crashes.
+            </div>
+        </div>
+
+        <div class="var-card c-teal">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">capital_gains_tax</span>
+                    <div class="source-row">
+                        <span class="source-tag teal">IRS Portugal 2024 (AT)</span>
+                        <span class="source-tag teal">Law 31/2024 / Diário da República</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value teal">28%</span>
+                    <span class="var-value-label">statutory (effective ~20% at 8+ yrs)</span>
+                </div>
+            </div>
+            <p class="rationale">Portugal's flat-rate capital gains tax on investment income is 28% (IRS, Categoria G).
+                However, Law 31/2024 introduced a 30% exclusion on gains from assets held 8+ years, reducing the
+                effective rate to approximately <strong>20%</strong> for long-term investors. The model applies the
+                statutory 28% to all accrued gains in the "liquidation view" net worth calculation (as if sold today),
+                giving the renter's portfolio a conservative (less favourable) treatment.</p>
+            <div class="code-comment">
+                <span class="comment-label">from main.py — how it's applied</span>
+                gains = max(0.0, investment_balance - investment_cost_basis)<br>
+                post_tax = investment_balance - gains * capital_gains_tax<br>
+                rent_net_worth.append(post_tax)
+            </div>
+            <div class="callout info">
+                <strong>Cost basis tracking</strong>
+                The model tracks <code>investment_cost_basis</code> separately from <code>investment_balance</code>.
+                Every time the renter adds surplus cash to the portfolio, the cost basis increases by that amount. CGT
+                is only applied to the <em>gain</em> (balance minus basis), not the entire balance — which correctly
+                avoids taxing the contributed principal.
+            </div>
+        </div>
+
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- 5. PROPERTY RUNNING COSTS                   -->
+        <!-- ═══════════════════════════════════════════ -->
+        <h2 class="category-title" id="property-costs">
+            <span class="cat-icon">🔧</span> Property Running Costs
+            <span class="cat-tag pill" style="background:#fffbeb;color:#78350f;">Ongoing buyer expenses</span>
+        </h2>
+
+        <div class="var-card c-amber">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">property_growth_annual</span>
+                    <div class="source-row">
+                        <span class="source-tag amber">Confidencial Imobiliário</span>
+                        <span class="source-tag amber">Investropa (2026 forecast)</span>
+                        <span class="source-tag amber">INE Lisbon 5yr avg 2020–2024</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value amber">4.5%</span>
+                    <span class="var-value-label">/year — nominal appreciation</span>
+                </div>
+            </div>
+            <p class="rationale">A forward-looking normalised estimate sitting in the middle of the 3.8%–5.5%/yr
+                long-run projection range from Investropa (2026). The Lisbon 5-year historical average (2020–2024) was
+                ~5.6%/yr, driven partly by pandemic catch-up. Expert consensus for the next decade: 3–7%/yr in prime
+                areas with moderation from previous double-digit growth. 4.5% is deliberately conservative for a 30-year
+                projection.</p>
+            <div class="callout warning">
+                <strong>Why this is a key swing variable</strong>
+                Property appreciation directly drives buyer net worth — a 1% change here over 30 years shifts the final
+                property value by ~35%. At 6%/yr, buying wins even for the €600k scenario. At 3%/yr, renting wins even
+                more decisively. The 4.5% assumption favours the buyer more than a pessimistic view.
+            </div>
+        </div>
+
+        <div class="var-card c-amber">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">maintenance_rate_annual</span>
+                    <div class="source-row">
+                        <span class="source-tag amber">maravista.pt</span>
+                        <span class="source-tag amber">tenhoopenrealty.com</span>
+                        <span class="source-tag gray">Industry rule-of-thumb</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value amber">1.0%</span>
+                    <span class="var-value-label">of market value per year</span>
+                </div>
+            </div>
+            <p class="rationale">The 1% rule is a widely used real-estate heuristic for annual running costs. It covers
+                condominium fees (typically €50–200/month in Lisbon buildings), buildings insurance, periodic repairs,
+                painting, appliance replacement, and any mandatory works ordered by the building's condominium.
+                Crucially, this is applied to the <em>current market value</em> (not the purchase price), so it grows in
+                line with property appreciation over time.</p>
+            <div class="code-comment">
+                <span class="comment-label">from main.py — applied each month</span>
+                maintenance = property_value * (maintenance_rate_annual / 12)<br>
+                <span class="cmt"># property_value grows 4.5%/yr, so maintenance cost grows proportionally</span>
+            </div>
+            <div class="callout info">
+                <strong>On a €600k property</strong>
+                Year 1: ~€6,000/yr (€500/month). Year 30: ~€21,500/yr (€1,792/month) as the property value grows to
+                ~€2.1M. This is the hidden long-run cost that most back-of-envelope calculations miss.
+            </div>
+        </div>
+
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- 6. IMI                                      -->
+        <!-- ═══════════════════════════════════════════ -->
+        <h2 class="category-title" id="imi">
+            <span class="cat-icon">🏛️</span> IMI — Property Tax
+            <span class="cat-tag pill" style="background:#fffbeb;color:#78350f;">Portal das Finanças</span>
+        </h2>
+
+        <div class="var-card c-amber">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">vpt_ratio</span>
+                    <div class="source-row">
+                        <span class="source-tag amber">AT Portugal / Portal das Finanças</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value amber">0.50</span>
+                    <span class="var-value-label">VPT ≈ 50% of market value (Lisbon)</span>
+                </div>
+            </div>
+            <p class="rationale">IMI (Imposto Municipal sobre Imóveis) is levied on the <strong>Valor Patrimonial
+                    Tributário (VPT)</strong> — the fiscal cadastral value assigned by the tax authority — not on market
+                price. In Lisbon, the VPT of residential property is typically around 40–55% of market value, as fiscal
+                valuations lag behind market price growth and are only updated every few years. Using 50% is the
+                standard conservative estimate.</p>
+            <div class="callout danger">
+                <strong>Common modelling error</strong>
+                Applying the IMI rate directly to market value <em>doubles</em> the real tax burden. On a €600k property
+                this means €1,800/yr instead of the correct ~€900/yr. Always apply to VPT, not market value.
+            </div>
+        </div>
+
+        <div class="var-card c-amber">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">imi_rate_annual</span>
+                    <div class="source-row">
+                        <span class="source-tag amber">Câmara de Lisboa 2024</span>
+                        <span class="source-tag amber">Código do IMI</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value amber">0.3%</span>
+                    <span class="var-value-label">on VPT → 0.15% effective on market value</span>
+                </div>
+            </div>
+            <p class="rationale">Lisbon municipality applies the statutory minimum rate of 0.3% on VPT for urban
+                residential properties. Combined with the 50% VPT-to-market ratio, the effective annual cost relative to
+                market value is <strong>0.3% × 50% = 0.15%</strong>. On a €600k property, that is ~€900/year or
+                €75/month.</p>
+            <div class="code-comment">
+                <span class="comment-label">from main.py — applied each month</span>
+                imi = property_value * vpt_ratio * (imi_rate_annual / 12)<br>
+                <span class="cmt"># = property_value × 0.50 × 0.0003 / 12</span><br>
+                <span class="cmt"># = 0.0125% of market value per month</span>
+            </div>
+        </div>
+
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- 7. TRANSACTION COSTS                        -->
+        <!-- ═══════════════════════════════════════════ -->
+        <h2 class="category-title" id="transaction">
+            <span class="cat-icon">🧾</span> Purchase Transaction Costs
+            <span class="cat-tag pill" style="background:#fef2f2;color:#991b1b;">One-time buyer cost</span>
+        </h2>
+
+        <div class="var-card c-red">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">purchase_transaction_costs</span>
+                    <div class="source-row">
+                        <span class="source-tag"
+                            style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;">Código do IMT (DL
+                            287/2003, Art. 17)</span>
+                        <span class="source-tag"
+                            style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;">Portal das Finanças IMT
+                            calculator</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value red">~€36,800</span>
+                    <span class="var-value-label">day-one cost (€600k, 0% down)</span>
+                </div>
+            </div>
+            <p class="rationale">All upfront costs the buyer pays on the day of purchase. The renter pays none of these
+                and can invest the equivalent amount in the stock market immediately, giving them a head start on day
+                one.</p>
+            <div class="formula-box">
+                <span class="cmt"># IMT (transfer tax) — bracket formula for habitação própria e permanente</span>
+                <span class="kw">imt</span> = <span class="num">0.08</span> * property_price <span class="op">-</span>
+                <span class="num">21_568</span> <span class="cmt"># = €26,432 on €600k</span>
+
+                <span class="cmt"># Imposto de Selo on purchase price</span>
+                <span class="kw">is_p</span> = <span class="num">0.008</span> * property_price <span class="cmt"># =
+                    €4,800</span>
+
+                <span class="cmt"># Stamp duty on mortgage loan</span>
+                <span class="kw">is_l</span> = <span class="num">0.006</span> * (property_price - down_payment) <span
+                    class="cmt"># = €3,600 (0% down)</span>
+
+                <span class="cmt"># Notary + land registry</span>
+                <span class="kw">notary</span> = <span class="num">2_000</span>
+
+                <span class="cmt"># Total</span>
+                purchase_transaction_costs = imt + is_p + is_l + notary <span class="cmt"># ≈ €36,832</span>
+            </div>
+            <div class="callout info">
+                <strong>IMT bracket note</strong>
+                The 8% bracket with a −€21,568 deduction applies to primary residences (habitação própria e permanente)
+                above €316,772. For a €400k property the IMT is: 8% × €400k − €21,568 = €10,432 — significantly lower,
+                making total transaction costs ~€18,000 for the €400k scenario.
+            </div>
+        </div>
+
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- 8. SELLING COSTS & CGT                      -->
+        <!-- ═══════════════════════════════════════════ -->
+        <h2 class="category-title" id="selling">
+            <span class="cat-icon">🔑</span> Selling Costs &amp; Property CGT
+            <span class="cat-tag pill" style="background:#fef2f2;color:#991b1b;">Exit costs</span>
+        </h2>
+
+        <div class="var-card c-red">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">property_selling_fee_rate</span>
+                    <div class="source-row">
+                        <span class="source-tag"
+                            style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;">Decreto-Lei 228/2012 (AMI
+                            regulated)</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value red">5.0%</span>
+                    <span class="var-value-label">of sale price (IVA-exclusive)</span>
+                </div>
+            </div>
+            <p class="rationale">The real-estate agent commission in Portugal is typically 5% of the sale price,
+                regulated under AMI licensing. Including IVA (23% on the commission), the total effective cost is closer
+                to 6.15%. The model uses 5% (IVA-exclusive) as a baseline — conservative in the buyer's favour. This
+                deduction is applied throughout the simulation to show the "liquidation net worth" (what you'd walk away
+                with if you sold today).</p>
+            <div class="code-comment">
+                <span class="comment-label">from main.py — buyer net worth calculation</span>
+                net_sale_proceeds = property_value * (1 - property_selling_fee_rate) - remaining_loan - property_cgt
+            </div>
+        </div>
+
+        <div class="var-card c-red">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">property_cgt_effective</span>
+                    <div class="source-row">
+                        <span class="source-tag" style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;">Art.
+                            10 CIRS / IRS Portugal</span>
+                    </div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value red">0.0%</span>
+                    <span class="var-value-label">reinvestment exemption applied</span>
+                </div>
+            </div>
+            <p class="rationale">Under Article 10 of the CIRS, capital gains from the sale of a primary residence are
+                <em>fully exempt</em> if the proceeds are reinvested in another primary residence within 36 months.
+                Since most buyers at retirement age reinvest, the model defaults to 0% property CGT. If modelling a
+                non-reinvestment exit (e.g. moving abroad, downsizing to rent), set this to ~14% (50% of gain × 28% IRS
+                rate).</p>
+            <div class="callout success">
+                <strong>Why this matters for the comparison</strong>
+                This exemption is a significant advantage for the buyer that the renter does not have — the renter pays
+                28% CGT on all investment gains. If property CGT were also taxable, buying would look even less
+                attractive in the €600k scenario.
+            </div>
+        </div>
+
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- 9. DERIVED VALUES                           -->
+        <!-- ═══════════════════════════════════════════ -->
+        <h2 class="category-title" id="derived">
+            <span class="cat-icon">⚙️</span> Derived Values
+            <span class="cat-tag pill">Calculated from inputs</span>
+        </h2>
+
+        <p style="color:var(--secondary);font-size:0.95rem;">These values are not set directly but computed from the
+            inputs above before the simulation loop begins.</p>
+
+        <div class="derived-grid">
+            <div class="derived-card">
+                <span class="d-name">loan_amount</span>
+                <span class="d-formula">= property_price − down_payment</span>
+            </div>
+            <div class="derived-card">
+                <span class="d-name">months</span>
+                <span class="d-formula">= mortgage_years × 12 = 360</span>
+            </div>
+            <div class="derived-card">
+                <span class="d-name">monthly_property_growth</span>
+                <span class="d-formula">= 4.5% ÷ 12 = 0.375%/month</span>
+            </div>
+            <div class="derived-card">
+                <span class="d-name">monthly_rent_growth</span>
+                <span class="d-formula">= 3.0% ÷ 12 = 0.25%/month</span>
+            </div>
+            <div class="derived-card">
+                <span class="d-name">monthly_return</span>
+                <span class="d-formula">= 10.0% ÷ 12 = 0.833%/month</span>
+            </div>
+            <div class="derived-card">
+                <span class="d-name">initial mortgage payment</span>
+                <span class="d-formula">annuity formula on loan_amount</span>
+            </div>
+            <div class="derived-card">
+                <span class="d-name">renter's day-1 investment</span>
+                <span class="d-formula">= down_payment + transaction_costs</span>
+            </div>
+            <div class="derived-card">
+                <span class="d-name">effective IMI rate</span>
+                <span class="d-formula">= 0.3% × 50% VPT = 0.15% of market value</span>
+            </div>
+        </div>
+
+        <div class="var-card" style="margin-top:1rem;">
+            <div class="var-top">
+                <div class="var-left">
+                    <span class="var-name">calc_monthly_payment()</span>
+                    <div class="source-row"><span class="source-tag gray">Standard annuity formula</span></div>
+                </div>
+                <div class="var-value-box">
+                    <span class="var-value" style="font-size:1rem;">P × [r(1+r)ⁿ] / [(1+r)ⁿ−1]</span>
+                </div>
+            </div>
+            <p class="rationale">The standard fixed-rate mortgage instalment formula, where <strong>P</strong> is the
+                remaining principal, <strong>r</strong> is the monthly interest rate, and <strong>n</strong> is the
+                remaining number of months. Re-run each year against the updated remaining balance when the variable
+                rate resets.</p>
+            <div class="formula-box">
+                <span class="kw">def</span> calc_monthly_payment(principal, monthly_rate, n_months):<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> monthly_rate == <span class="num">0</span>:<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> principal / n_months<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> principal * (monthly_rate * (<span
+                    class="num">1</span> + monthly_rate) ** n_months) / \<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;((<span class="num">1</span> +
+                monthly_rate) ** n_months <span class="op">-</span> <span class="num">1</span>)
+            </div>
+        </div>
+
+    </div><!-- /container -->
+
+    <footer>
+        <div class="container">
+            <p>Documentation for main.py — Buy vs. Rent Simulation · Lisbon, Portugal · Data current as of May 2026</p>
+            <p style="margin-top:0.25rem;">Built with Claude &amp; Gemini CLI &nbsp;·&nbsp; Sources: Idealista, INE, AT
+                Portugal, Banco de Portugal, Investropa, ECB</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
